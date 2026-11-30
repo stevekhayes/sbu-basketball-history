@@ -1,0 +1,185 @@
+#!/usr/bin/env python3
+"""Build the public St. Bonaventure season-history page.
+
+Inputs
+  data/sbu_game_log.xlsx               the SBU game log; the `sbu_media` tab is the
+                                       source of truth for media links
+  site/template.html                   the College Basketball History team page (MIT),
+                                       patched at build time: St. Bonaventure only, and
+                                       the Administrative column becomes Media
+  data/manifest.json, programs.json,   upstream data files the page loads, refreshed
+  teams/st-bonaventure.json, ...       from github.com/pollackelliott/college-basketball-history
+Outputs
+  index.html                           the web-facing site (GitHub Pages serves it)
+  data/media.csv                       flat export of the sbu_media tab (for diffs/review)
+  reports/exceptions.md                media rows that could not be published
+"""
+import csv, json, re, sys, urllib.request
+from pathlib import Path
+
+import openpyxl
+
+ROOT = Path(__file__).resolve().parent.parent
+XLSX = ROOT / "data" / "sbu_game_log.xlsx"
+TEMPLATE = ROOT / "site" / "template.html"
+
+PAPERS = {
+    "daily-sentinel": "Daily Sentinel", "brooklyn-eagle": "Brooklyn Daily Eagle",
+    "times-herald": "Olean Times Herald", "buffalo-courier-express": "Buffalo Courier-Express",
+    "the-buffalo-news": "Buffalo Evening News", "the-brooklyn-citizen": "Brooklyn Citizen",
+    "the-buffalo-times": "Buffalo Times", "elmira-star-gazette": "Elmira Star-Gazette",
+}
+
+
+def label_for(url: str) -> tuple[str, str]:
+    """Return (media_type, label) inferred from the URL."""
+    m = re.search(r"/article/([^/]+)/", url)
+    if m:
+        for key, name in PAPERS.items():
+            if m.group(1).startswith(key):
+                return "newspaper", name
+        return "newspaper", "Newspaper clipping"
+    if "historyarchives" in url:
+        return "newspaper", "The Bona Venture (campus paper)"
+    if "newspapers.com/image" in url:
+        return "newspaper", "Newspaper page (Newspapers.com)"
+    return "link", "Related link"
+
+
+def read_media():
+    ws = openpyxl.load_workbook(XLSX, read_only=True, data_only=True)["sbu_media"]
+    rows = list(ws.iter_rows(values_only=True))
+    header = [str(h).strip() if h else "" for h in rows[0]]
+    col = {h: i for i, h in enumerate(header) if h}
+    out = []
+    for n, r in enumerate(rows[1:], start=2):
+        get = lambda k: (str(r[col[k]]).strip() if col.get(k) is not None and r[col[k]] is not None else "")
+        cid, ref, url = get("canonical_game_id"), get("sbu_game_reference"), get("sbu_media")
+        if not (cid or ref or url):
+            continue
+        mtype, label = label_for(url)
+        out.append(dict(sheet_row=n, canonical_game_id=cid, sbu_game_reference=ref,
+                        media_type=mtype, label=label, url=url))
+    return out
+
+
+UPSTREAM_RAW = ("https://raw.githubusercontent.com/pollackelliott/"
+                "college-basketball-history/main/site/data/")
+TEAM = "st-bonaventure"
+SITE_DATA = ROOT / "data"
+SITE_FILES = ["manifest.json", "programs.json", "program-display-labels.json",
+              "venue-name-periods.json", f"teams/{TEAM}.json"]
+
+# Edits applied to the upstream page (site/template.html) so it shows only
+# St. Bonaventure and puts a Media column where "Administrative" was.
+PATCHES = [
+    ("<title>College Basketball History</title>",
+     "<title>St. Bonaventure Men's Basketball History</title>", 1),
+    ('CBB HISTORY<small id="brandSubtitle">Schema-driven prototype</small>',
+     'BONNIES HISTORY<small id="brandSubtitle">Game results &amp; newspaper clippings</small>', 1),
+    ('(location.hash || "#home")',
+     '(location.hash && !location.hash.startsWith("#home") ? location.hash : "#team/' + TEAM + '")', 2),
+    ('<button type="button" class="back" onclick="goHome()">← All programs</button>', "", 1),
+    ('document.title = "College Basketball History";',
+     'document.title = "St. Bonaventure Men\'s Basketball History";', 1),
+    ("<th>Administrative</th>", "<th>Media Coverage</th>", 2),
+    ('rows.push(["Administrative", administrativeChip(game)]);',
+     'rows.push(["Media Coverage", administrativeChip(game)]);', 1),
+    ("function administrativeChip(game) {",
+     """function administrativeChip(game) {
+  const items = (window.SBU_MEDIA || {})[game.canonicalGameId] || [];
+  if (!items.length) return '<span class="media-none">—</span>';
+  const icon = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>';
+  return items.map((m) => `<a class="media-link" href="${esc(m.url)}" target="_blank" rel="noopener" title="${esc(m.label)}" aria-label="${esc(m.label)} (opens in new tab)">${icon}</a>`).join(" ");
+}
+function upstreamAdministrativeChip(game) {""", 1),
+    ("</style>", """.media-link{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:6px;color:#1f4e79;text-decoration:none}
+.media-link:hover{background:#1f4e7914}
+.media-none{color:#9a948c}
+</style>""", 1),
+    ("<script>", "<script>window.SBU_MEDIA = /*__MEDIA__*/null;</script>\n<script>", 1),
+    ('<footer id="siteFooter">', '<p class="attribution" style="max-width:1100px;margin:24px auto 0;padding:0 16px;font-size:12px;color:#6b645c">Game data and page design: <a href="https://github.com/pollackelliott/college-basketball-history">College Basketball History</a> (MIT license). Newspaper clippings: SBU game log.</p><footer id="siteFooter">', 1),
+]
+
+
+def fetch_site_data(offline: bool):
+    """Refresh the upstream data files the page loads; keep cached copies on failure."""
+    (SITE_DATA / "teams").mkdir(parents=True, exist_ok=True)
+    for name in SITE_FILES:
+        dest = SITE_DATA / name
+        if not offline:
+            try:
+                with urllib.request.urlopen(UPSTREAM_RAW + name, timeout=90) as r:
+                    dest.write_bytes(r.read())
+                continue
+            except Exception as e:
+                print(f"upstream: could not fetch {name} ({e}); using cached copy")
+        if not dest.exists():
+            sys.exit(f"missing {dest} and no network copy available")
+    # Publish only the St. Bonaventure page.
+    programs = json.loads((SITE_DATA / "programs.json").read_text())
+    for prog in programs["programs"]:
+        prog["public_page_enabled"] = prog["program_key"] == TEAM
+    (SITE_DATA / "programs.json").write_text(json.dumps(programs, separators=(",", ":")))
+    manifest = json.loads((SITE_DATA / "manifest.json").read_text())
+    manifest["public_page_count"] = 1
+    (SITE_DATA / "manifest.json").write_text(json.dumps(manifest, indent=2))
+    return json.loads((SITE_DATA / "teams" / f"{TEAM}.json").read_text())
+
+
+def main():
+    offline = "--offline" in sys.argv
+    up = fetch_site_data(offline)
+    games = {g["canonical_game_id"]: g for g in up["games"]}
+    media = read_media()
+
+    exceptions, published, seen = [], {}, set()
+    for m in media:
+        problem = None
+        if not m["url"].startswith("http"):
+            problem = "missing or invalid URL"
+        elif not m["canonical_game_id"]:
+            problem = "missing canonical_game_id"
+        elif m["canonical_game_id"] not in games:
+            problem = "canonical_game_id not in upstream feed (orphan)"
+        elif (m["canonical_game_id"], m["url"]) in seen:
+            problem = "duplicate link for this game"
+        if problem:
+            exceptions.append((m, problem))
+            continue
+        seen.add((m["canonical_game_id"], m["url"]))
+        published.setdefault(m["canonical_game_id"], []).append({"label": m["label"], "url": m["url"]})
+
+    with open(ROOT / "data" / "media.csv", "w", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=["canonical_game_id", "sbu_game_reference", "media_type", "label", "url"])
+        w.writeheader()
+        for m in media:
+            w.writerow({k: m[k] for k in w.fieldnames})
+
+    lines = ["# Build exceptions", "",
+             f"Media rows in sbu_media: {len(media)}  ",
+             f"Published: {sum(len(v) for v in published.values())} links on {len(published)} games  ",
+             f"Exceptions: {len(exceptions)}", ""]
+    if exceptions:
+        lines += ["| Sheet row | SBU ref | canonical_game_id | Problem |", "|---|---|---|---|"]
+        lines += [f"| {m['sheet_row']} | {m['sbu_game_reference']} | {m['canonical_game_id']} | {p} |"
+                  for m, p in exceptions]
+    (ROOT / "reports").mkdir(exist_ok=True)
+    (ROOT / "reports" / "exceptions.md").write_text("\n".join(lines) + "\n")
+
+    html = TEMPLATE.read_text()
+    for old, new, count in PATCHES:
+        found = html.count(old)
+        if found != count:
+            sys.exit(f"template patch failed: expected {count} of {old[:60]!r}, found {found}. "
+                     "The upstream page layout changed; update PATCHES in scripts/build.py.")
+        html = html.replace(old, new)
+    blob = json.dumps(published, separators=(",", ":")).replace("</", "<\\/")
+    html = html.replace("/*__MEDIA__*/null", blob)
+    (ROOT / "index.html").write_text(html)
+    print(f"built index.html: {len(games)} games, "
+          f"{sum(len(v) for v in published.values())} media links, {len(exceptions)} exceptions")
+
+
+if __name__ == "__main__":
+    main()
