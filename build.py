@@ -99,6 +99,15 @@ PATCHES = [
     # Credit line under the team kicker in the top banner
     ("${esc(teamHistoryLabel(team))}</div></div></div></section>",
      "${esc(teamHistoryLabel(team))}</div><div class=\"team-credit\">Game data © 2026 Elliott Pollack, <a href=\"https://github.com/pollackelliott/college-basketball-history\" target=\"_blank\" rel=\"noopener\">College Basketball History</a> (MIT License) · Additional historic media research by <a href=\"https://github.com/stevekhayes\" target=\"_blank\" rel=\"noopener\">Steve Hayes</a>, SBU '88</div></div></div></section>", 1),
+    # Linked-media results: season descending, then game date descending (undated last)
+    ("  const maxPage = Math.max(0, Math.ceil(games.length / PAGE_SIZE) - 1);",
+     """  if (state.media === "linked") {
+    games.sort((a, b) => String(b.season || "").localeCompare(String(a.season || ""))
+      || (a.date ? 0 : 1) - (b.date ? 0 : 1)
+      || String(b.date || "").localeCompare(String(a.date || ""))
+      || String(b.canonicalGameId || "").localeCompare(String(a.canonicalGameId || "")));
+  }
+  const maxPage = Math.max(0, Math.ceil(games.length / PAGE_SIZE) - 1);""", 1),
     ("<th>Administrative</th>", "<th>Media Coverage</th>", 2),
     ('rows.push(["Administrative", administrativeChip(game)]);',
      'rows.push(["Media Coverage", administrativeChip(game)]);', 1),

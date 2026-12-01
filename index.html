@@ -1658,6 +1658,12 @@ function updateTeamGames(key, delta = 0, reset = false) {
     return true;
   });
 
+  if (state.media === "linked") {
+    games.sort((a, b) => String(b.season || "").localeCompare(String(a.season || ""))
+      || (a.date ? 0 : 1) - (b.date ? 0 : 1)
+      || String(b.date || "").localeCompare(String(a.date || ""))
+      || String(b.canonicalGameId || "").localeCompare(String(a.canonicalGameId || "")));
+  }
   const maxPage = Math.max(0, Math.ceil(games.length / PAGE_SIZE) - 1);
   state.page = Math.min(state.page, maxPage);
   const record = { W: 0, L: 0, T: 0 };
