@@ -2,7 +2,7 @@
 
 A public site for browsing every St. Bonaventure men's basketball season, game by game, with newspaper clippings and other media linked to individual games.
 
-**The site is `index.html`.** It uses the [College Basketball History](https://college-basketball-history.vercel.app/#team/st-bonaventure) team-page layout (MIT), limited to St. Bonaventure, with a **Media Coverage** column (link icon to the sbu_media URL) in place of Administrative. It loads files from `data/`, so view it through GitHub Pages or a local server (`python -m http.server`), not by double-clicking.
+**The site is `index.html`.** It uses the [College Basketball History](https://college-basketball-history.vercel.app/#team/st-bonaventure) team-page layout (MIT), limited to St. Bonaventure, with a **Media Coverage** column (link icon to the sbu_media URL) in place of Administrative. All data is embedded, so the single file works on any host or opened straight from disk.
 
 ## How it works
 
