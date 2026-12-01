@@ -1,16 +1,13 @@
 canonical_game_id,research_game_id,media_type,label,url
-,BBH-MBB-1914-15-001,newspaper,Buffalo Evening News,https://www.newspapers.com/article/the-buffalo-news-sbu01-1915-1916-interco/210900786/
-,BBH-MBB-1915-16-001,newspaper,Olean Times Herald,https://www.newspapers.com/article/times-herald-sbu02-1915-1916/167320897/
-,BBH-MBB-1915-16-002,newspaper,Buffalo Courier-Express,https://www.newspapers.com/article/buffalo-courier-express-canisius-schedul/210768902/
-,BBH-MBB-1915-16-003,newspaper,Buffalo Courier-Express,https://www.newspapers.com/article/buffalo-courier-express-canisius-schedul/210768902/
+BBH-MBB-1914-15-001,BBH-MBB-1914-15-001,newspaper,Buffalo Evening News,https://www.newspapers.com/article/the-buffalo-news-sbu01-1915-1916-interco/210900786/
+BBH-MBB-1915-16-001,BBH-MBB-1915-16-001,newspaper,Olean Times Herald,https://www.newspapers.com/article/times-herald-sbu02-1915-1916/167320897/
 CBBG-0192700,BBH-MBB-1915-16-004,newspaper,Buffalo Courier-Express,https://www.newspapers.com/article/buffalo-courier-express-ub-bona-51-18/211058782/
-,BBH-MBB-1917-18-001,newspaper,Olean Times Herald,https://www.newspapers.com/article/times-herald-bona-arc-v-jd-basketball/210721509/
-,BBH-MBB-1918-19-001,newspaper,Olean Times Herald,https://www.newspapers.com/article/times-herald-bona-intramural-basketball/210719859/
-,BBH-MBB-1918-19-003,newspaper,Rochester Democrat and Chronicle,https://www.newspapers.com/article/democrat-and-chronicle-bona-leroy-27-22/210883395/
-,BBH-MBB-1918-19-005,newspaper,Olean Times Herald,https://www.newspapers.com/article/times-herald-bona-leroy-45-34/210719239/
+BBH-MBB-1918-19-001,BBH-MBB-1918-19-001,newspaper,Olean Times Herald,https://www.newspapers.com/article/times-herald-bona-intramural-basketball/210719859/
+BBH-MBB-1918-19-003,BBH-MBB-1918-19-003,newspaper,Rochester Democrat and Chronicle,https://www.newspapers.com/article/democrat-and-chronicle-bona-leroy-27-22/210883395/
+BBH-MBB-1918-19-005,BBH-MBB-1918-19-005,newspaper,Olean Times Herald,https://www.newspapers.com/article/times-herald-bona-leroy-45-34/210719239/
 CBBG-0190849,BBH-MBB-1919-20-014,newspaper,Olean Times Herald,https://www.newspapers.com/article/times-herald-02141920duquesne/167260408/
 CBBG-0192721,BBH-MBB-1921-22-004,newspaper,Olean Times Herald,https://www.newspapers.com/article/times-herald-bona-1921-22-season/210717470/
-,BBH-MBB-1922-23-001,newspaper,Olean Times Herald,https://www.newspapers.com/article/times-herald-bona-canisius/210717897/
+BBH-MBB-1922-23-001,BBH-MBB-1922-23-001,newspaper,Olean Times Herald,https://www.newspapers.com/article/times-herald-bona-canisius/210717897/
 CBBG-0192736,BBH-MBB-1922-23-004,newspaper,Olean Times Herald,https://www.newspapers.com/article/times-herald-bona-rso/210714800/
 CBBG-0192738,BBH-MBB-1922-23-005,newspaper,Olean Times Herald,https://www.newspapers.com/article/times-herald-bona-toronto-result-30-17/210995424/
 CBBG-0192739,BBH-MBB-1922-23-006,newspaper,Rochester Democrat and Chronicle,https://www.newspapers.com/article/democrat-and-chronicle-bona-cornell/210711951/
@@ -33,6 +30,7 @@ CBBG-0192772,BBH-MBB-1924-25-014,newspaper,Daily Sentinel,https://www.newspapers
 CBBG-0192823,BBH-MBB-1927-28-001,newspaper,Rochester Democrat and Chronicle,https://www.newspapers.com/article/democrat-and-chronicle-bonaventure-rbi-b/210549147/
 CBBG-0192824,BBH-MBB-1927-28-002,newspaper,Rochester Democrat and Chronicle,https://www.newspapers.com/article/democrat-and-chronicle-bona-clarkson/210562192/
 CBBG-0192825,BBH-MBB-1927-28-003,newspaper,Rochester Democrat and Chronicle,https://www.newspapers.com/article/democrat-and-chronicle-bona-st-lawrence/210550609/
+CBBG-0192825,BBH-MBB-1927-28-003,newspaper,Olean Times Herald,https://www.newspapers.com/article/times-herald-bona-st-lawrence-score-39/210551282/
 CBBG-0192826,BBH-MBB-1927-28-004,newspaper,Newspaper clipping,https://www.newspapers.com/article/the-ithaca-journal-bona-cornell/210549886/
 CBBG-0192827,BBH-MBB-1927-28-005,newspaper,Buffalo Evening News,https://www.newspapers.com/article/the-buffalo-news-bona-canisius/210551953/
 CBBG-0192828,BBH-MBB-1927-28-006,newspaper,Olean Times Herald,https://www.newspapers.com/article/times-herald-bona-savage-42-31/210560621/
@@ -42,6 +40,7 @@ CBBG-0192829,BBH-MBB-1927-28-009,newspaper,Newspaper clipping,https://www.newspa
 CBBG-0192831,BBH-MBB-1927-28-010,newspaper,Newspaper clipping,https://www.newspapers.com/article/the-herald-statesman-bona-holy-cross-27/210565245/
 CBBG-0192832,BBH-MBB-1927-28-011,newspaper,Newspaper clipping,https://www.newspapers.com/article/the-knickerbocker-press-bona-albany/210551785/
 CBBG-0192833,BBH-MBB-1927-28-012,newspaper,Newspaper clipping,https://www.newspapers.com/article/the-times-union-bona-canisius/210565717/;
+CBBG-0192833,BBH-MBB-1927-28-012,newspaper,Buffalo Evening News,https://www.newspapers.com/article/the-buffalo-news-bona-canisius/210565862/
 CBBG-0192834,BBH-MBB-1927-28-013,newspaper,Newspaper clipping,https://www.newspapers.com/article/the-leader-bona-st-thomas/210566092/
 CBBG-0192835,BBH-MBB-1927-28-014,newspaper,Olean Times Herald,https://www.newspapers.com/article/times-herald-bona-albright/210566336/
 CBBG-0192836,BBH-MBB-1927-28-015,newspaper,Newspaper clipping,https://www.newspapers.com/article/the-tribune-bona-st-thomas/210584055/

@@ -22,7 +22,7 @@ The site label is built from the name, e.g. "Olean Times Herald, Jan 15, 1933 (i
 
 ## Linking a file to a game
 
-In the workbook's `sbu_media` tab, make sure the game has its `sbu_historic_research_game_id` and `canonical_game_id`. In the `sbu_media` column, put the path where a URL would go:
+On the workbook's `sbu_games` tab, put the path in the game's `sbu_media` cell, where a URL would go (one item per line):
 
 `media/1932-33/BBH-MBB-1932-33-005_olean-times-herald_1933-01-15.jpg`
 

@@ -79,30 +79,100 @@ def label_for(url: str) -> tuple[str, str]:
     return "link", "Related link"
 
 
-def read_media():
-    ws = openpyxl.load_workbook(XLSX, read_only=True, data_only=True)["sbu_media"]
+RESEARCH_FLAGS = {  # web_display_source values shown as research games
+    "non-varsity": "Non-varsity",
+    "varsity-per-media": "Varsity per media",
+}
+SITE_CODES = {"home": "HOME", "h": "HOME", "away": "AWAY", "a": "AWAY", "road": "AWAY",
+              "neutral": "NEUTRAL", "n": "NEUTRAL"}
+
+
+def media_refs(cell) -> list[str]:
+    """All URLs / media/ paths in a cell (one per line); any other text is a note and ignored."""
+    refs = []
+    for line in str(cell or "").splitlines():
+        line = line.strip()
+        found = re.findall(r"https?://\S+", line)
+        if found:
+            refs += found
+            continue
+        path = line.replace("\\", "/").lstrip("./")
+        if path.startswith("media/"):
+            refs.append(path.split()[0])
+    return refs
+
+
+def sheet_rows(ws):
     rows = list(ws.iter_rows(values_only=True))
     header = [str(h).strip() if h else "" for h in rows[0]]
     col = {h: i for i, h in enumerate(header) if h}
-    out = []
-    for n, r in enumerate(rows[1:], start=2):
-        get = lambda k: (str(r[col[k]]).strip() if col.get(k) is not None and r[col[k]] is not None else "")
-        # Game reference: the historic research ID (BBH-MBB-1932-33-005) replaces the
-        # older SBUnnn reference; accept either header so old workbooks still build.
-        ref = get("sbu_historic_research_game_id") or get("sbu_game_reference")
-        cid, url = get("canonical_game_id"), get("sbu_media")
-        # A cell may hold a URL followed by a researcher note; keep only the URL.
-        found = re.search(r"https?://\S+", url)
-        if found:
-            url = found.group(0)
-        else:  # hosted file: normalise slashes, drop any leading ./ or /
-            url = url.split("\n")[0].strip().replace("\\", "/").lstrip("./").lstrip("/")
-        if not (cid or ref or url):
+
+    def getter(r):
+        def get(*names):
+            for k in names:
+                i = col.get(k)
+                if i is not None and i < len(r) and r[i] is not None and str(r[i]).strip():
+                    return r[i]
+            return None
+        return get
+    return col, [(n, getter(r)) for n, r in enumerate(rows[1:], start=2)]
+
+
+def read_workbook():
+    """Return (media rows, research games) from the workbook's sbu_games tab.
+
+    Media: every URL or media/ path in a row's sbu_media cell, attached to the row's
+    canonical_game_id (or its research game ID, for research games).
+    Research games: rows with no canonical_game_id whose web_display_source is a
+    RESEARCH_FLAGS value. They are listed in the game table but never change CBBH
+    data, records, opponent breakdowns or matchups."""
+    wb = openpyxl.load_workbook(XLSX, read_only=True, data_only=True)
+    source_tab = "sbu_games"
+    cols, rows = sheet_rows(wb["sbu_games"])
+    if "sbu_media" not in cols:
+        print("note: sbu_games has no sbu_media column; reading the sbu_media tab")
+        source_tab = "sbu_media"
+        cols, rows = sheet_rows(wb["sbu_media"])
+    media, research = [], []
+    for n, get in rows:
+        cid = str(get("canonical_game_id") or "").strip()
+        ref = str(get("sbu_historic_research_game_id", "sbu_game_reference") or "").strip()
+        flag = str(get("web_display_source") or "").strip().lower()
+        season = str(get("sbu_season_label") or "").strip()
+        is_research = bool(not cid and ref and flag in RESEARCH_FLAGS and source_tab == "sbu_games")
+        if is_research:
+            d = get("sbu_game_date_researched")
+            date = d.strftime("%Y-%m-%d") if hasattr(d, "strftime") else None
+            pts, opp = get("sbu_pts"), get("sbu_opp_pts")
+            num = lambda v: isinstance(v, (int, float))
+            result = str(get("sbu_result") or "").strip().upper()[:1] or None
+            if not result and num(pts) and num(opp):
+                result = "W" if pts > opp else "L" if pts < opp else "T"
+            opponent = str(get("sbu_opponent") or "Unknown opponent").strip()
+            research.append({
+                "canonicalGameId": ref, "research": flag, "researchLabel": RESEARCH_FLAGS[flag],
+                "season": season, "date": date, "datePrecision": "EXACT" if date else "SEASON",
+                "opponent": opponent,
+                "opponentKey": "research:" + re.sub(r"[^a-z0-9]+", "-", opponent.lower()).strip("-"),
+                "teamScore": int(pts) if num(pts) else None,
+                "oppScore": int(opp) if num(opp) else None,
+                "scoreKnown": bool(num(pts) and num(opp)),
+                "result": result, "overtimePeriods": 0,
+                "site": SITE_CODES.get(str(get("sbu_site") or "").strip().lower(), "UNKNOWN"),
+                "venue": str(get("sbu_venue") or "—").strip(), "location": "",
+                "gameType": "REGULAR_SEASON", "postseasonRound": None,
+            })
+        cell = get("sbu_media")
+        if not cell:
             continue
-        mtype, label = label_for(url)
-        out.append(dict(sheet_row=n, canonical_game_id=cid, research_game_id=ref,
-                        media_type=mtype, label=label, url=url))
-    return out
+        refs = media_refs(cell) or [str(cell).strip()]  # unparseable cells go to the report
+        for url in refs:
+            mtype, label = label_for(url)
+            media.append(dict(sheet_row=f"{source_tab}!{n}",
+                              canonical_game_id=cid or (ref if is_research else ""),
+                              research_game_id=ref, media_type=mtype, label=label, url=url,
+                              flag=flag))
+    return media, research
 
 
 UPSTREAM_RAW = ("https://raw.githubusercontent.com/pollackelliott/"
@@ -146,6 +216,25 @@ PATCHES = [
       || String(b.canonicalGameId || "").localeCompare(String(a.canonicalGameId || "")));
   }
   const maxPage = Math.max(0, Math.ceil(games.length / PAGE_SIZE) - 1);""", 1),
+    # --- Research games (web_display_source = non-varsity / varsity-per-media) ---
+    # Shown in the Documented Game History table only; never added to DB.games, so
+    # CBBH records, opponent breakdowns, matchups and streaks stay exactly upstream.
+    ("  let games = [...allGames].sort((a, b) => gameSortValue(b).localeCompare(gameSortValue(a)));",
+     "  let games = [...allGames, ...(window.SBU_RESEARCH || [])].sort((a, b) => gameSortValue(b).localeCompare(gameSortValue(a)));", 1),
+    ("  for (const game of games) if (record[game.result] != null) record[game.result] += 1;",
+     "  for (const game of games) if (!game.research && record[game.result] != null) record[game.result] += 1;\n  const researchShown = games.filter((game) => game.research).length;", 1),
+    ("${fmtRecord(record.W, record.L, record.T)} · ${fmtNum(games.length)} games shown`;",
+     "${games.length === researchShown && researchShown ? \"\" : `${fmtRecord(record.W, record.L, record.T)} · ${fmtNum(games.length - researchShown)} games shown`}${researchShown ? `${games.length === researchShown ? \"\" : \" · \"}<span class=\"research-note\">${games.length === researchShown ? \"\" : \"+ \"}${fmtNum(researchShown)} research game${researchShown === 1 ? \"\" : \"s\"} (not in record)</span>` : \"\"}`;", 1),
+    ('function opponentLinkMarkup(teamKey, game, extraClass = "") {',
+     'function opponentLinkMarkup(teamKey, game, extraClass = "") {\n  if (game.research) return `<span class="research-opp ${extraClass}">${esc(game.opponent)}</span>`;', 1),
+    ("function gameTypeLabel(game, teamKey) {",
+     "function gameTypeLabel(game, teamKey) {\nif (game.research) return `Research · ${game.researchLabel}`;", 1),
+    ("function mobileGameTypeLabel(game, teamKey) {",
+     "function mobileGameTypeLabel(game, teamKey) {\n  if (game.research) return `Research · ${game.researchLabel}`;", 1),
+    ("    html += `<tr><td>${esc(formatGameDate(game))}</td>",
+     "    html += `<tr${game.research ? ` class=\"research-row\" title=\"SBU historic research (${esc(game.researchLabel)}); not yet in the College Basketball History record and not counted in records\"` : \"\"}><td>${esc(formatGameDate(game))}</td>", 1),
+    ("function seasonsFor(key) {\n  return (DB.seasons[key] || [])\n    .map((season) => season.season_label)\n    .filter(Boolean)",
+     "function seasonsFor(key) {\n  return [...new Set([...(DB.seasons[key] || []).map((season) => season.season_label), ...(window.SBU_RESEARCH || []).map((game) => game.season)])]\n    .filter(Boolean)", 1),
     ("<th>Administrative</th>", "<th>Media Coverage</th>", 2),
     ('rows.push(["Administrative", administrativeChip(game)]);',
      'rows.push(["Media Coverage", administrativeChip(game)]);', 1),
@@ -164,9 +253,9 @@ PATCHES = [
 function upstreamAdministrativeChip(game) {""", 1),
     ("</style>", """.media-link{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:6px;color:#1f4e79;text-decoration:none}
 .media-link:hover{background:#1f4e7914}\n.media-link.media-file{color:#54261A}
-.media-none{color:#9a948c}\n.team-credit{margin-top:6px;font-size:12px;color:#6b645c;line-height:1.4}\n.team-credit a{color:inherit;text-decoration:underline}
+.media-none{color:#9a948c}\n.research-row td{background:#faf6ea!important;font-style:italic;color:#4a4540}\n.research-row td:first-child{box-shadow:inset 3px 0 0 #BDB680}\n.research-opp{font-weight:600}\n.research-note{color:#7a6a3a}\n.team-credit{margin-top:6px;font-size:12px;color:#6b645c;line-height:1.4}\n.team-credit a{color:inherit;text-decoration:underline}
 </style>""", 1),
-    ("<script>", "<script>window.SBU_MEDIA = /*__MEDIA__*/null;\nwindow.SBU_DATA = /*__SITEDATA__*/null;</script>\n<script>", 1),
+    ("<script>", "<script>window.SBU_MEDIA = /*__MEDIA__*/null;\nwindow.SBU_DATA = /*__SITEDATA__*/null;\nwindow.SBU_RESEARCH = /*__RESEARCH__*/[];</script>\n<script>", 1),
     ("async function fetchJSON(url) {",
      "async function fetchJSON(url) {\n  if (window.SBU_DATA && window.SBU_DATA[url]) return window.SBU_DATA[url];", 1),
     ('<footer id="siteFooter">', '<p class="attribution" style="max-width:1100px;margin:24px auto 0;padding:0 16px;font-size:12px;color:#6b645c">Game data and page design: <a href="https://github.com/pollackelliott/college-basketball-history">College Basketball History</a> (MIT license). Newspaper clippings: SBU game log.</p><footer id="siteFooter">', 1),
@@ -202,23 +291,26 @@ def main():
     offline = "--offline" in sys.argv
     up = fetch_site_data(offline)
     games = {g["canonical_game_id"]: g for g in up["games"]}
-    media = read_media()
+    media, research = read_workbook()
+    research_ids = {g["canonicalGameId"] for g in research}
 
     exceptions, published, seen = [], {}, set()
     for m in media:
         problem = None
         if not m["url"]:
             problem = "missing URL or file path"
-        elif not m["url"].startswith("http"):
-            if not m["url"].startswith("media/"):
-                problem = "file path must start with media/"
-            elif Path(m["url"]).suffix.lower() not in FILE_EXT:
-                problem = "unsupported file type (use .jpg, .png, .gif, .webp or .pdf)"
-            elif not (ROOT / m["url"]).is_file():
-                problem = "file not found in repo (check spelling and capitals)"
+        elif not m["url"].startswith("http") and not m["url"].startswith("media/"):
+            problem = "not a URL, and file paths must start with media/"
+        elif not m["url"].startswith("http") and Path(m["url"]).suffix.lower() not in FILE_EXT:
+            problem = "unsupported file type (use .jpg, .png, .gif, .webp or .pdf)"
+        elif not m["url"].startswith("http") and not (ROOT / m["url"]).is_file():
+            problem = "file not found in repo (check spelling and capitals)"
         elif not m["canonical_game_id"]:
-            problem = "no canonical_game_id (game not in upstream feed yet)"
-        elif m["canonical_game_id"] not in games:
+            problem = (f"no canonical_game_id and web_display_source '{m['flag']}' is not shown"
+                       if m["flag"] else
+                       "no canonical_game_id; set web_display_source to non-varsity or "
+                       "varsity-per-media to show it as a research game")
+        elif m["canonical_game_id"] not in games and m["canonical_game_id"] not in research_ids:
             problem = "canonical_game_id not in upstream feed (orphan)"
         elif (m["canonical_game_id"], m["url"]) in seen:
             problem = "duplicate link for this game"
@@ -235,8 +327,10 @@ def main():
             w.writerow({k: m[k] for k in w.fieldnames})
 
     lines = ["# Build exceptions", "",
-             f"Media rows in sbu_media: {len(media)}  ",
+             f"Media links in workbook: {len(media)}  ",
              f"Published: {sum(len(v) for v in published.values())} links on {len(published)} games  ",
+             f"Research games shown: {len(research)} "
+             f"({', '.join(f'{v} {k}' for k, v in sorted(__import__('collections').Counter(g['research'] for g in research).items()))})  ",
              f"Exceptions: {len(exceptions)}", ""]
     if exceptions:
         lines += ["| Sheet row | Research game ID | canonical_game_id | Problem |", "|---|---|---|---|"]
@@ -254,13 +348,17 @@ def main():
         html = html.replace(old, new)
     blob = json.dumps(published, separators=(",", ":")).replace("</", "<\\/")
     html = html.replace("/*__MEDIA__*/null", blob)
+    research_blob = json.dumps(sorted(research, key=lambda g: (g["season"], g["date"] or "")),
+                               separators=(",", ":")).replace("</", "<\\/")
+    html = html.replace("/*__RESEARCH__*/[]", research_blob)
     # Embed the data files so the page works on any host (and when opened from disk).
     site_data = {f"data/{name}": json.loads((SITE_DATA / name).read_text()) for name in SITE_FILES}
     html = html.replace("/*__SITEDATA__*/null",
                         json.dumps(site_data, separators=(",", ":")).replace("</", "<\\/"))
     (ROOT / "index.html").write_text(html)
     print(f"built index.html: {len(games)} games, "
-          f"{sum(len(v) for v in published.values())} media links, {len(exceptions)} exceptions")
+          f"{sum(len(v) for v in published.values())} media links, {len(research)} research games, "
+          f"{len(exceptions)} exceptions")
 
 
 if __name__ == "__main__":
