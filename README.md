@@ -21,7 +21,7 @@ A public site for browsing every St. Bonaventure men's basketball season, game b
 
 ## Adding media
 
-1. Add a row to the `sbu_media` tab: `sbu_season_label`, `sbu_game_reference`, `canonical_game_id`, `sbu_media` (URL).
+1. Add a row to the `sbu_media` tab: `sbu_season_label`, `sbu_historic_research_game_id`, `canonical_game_id`, `sbu_media` (URL or `media/` path).
 2. Commit the updated `data/sbu_game_log.xlsx`, either from the GitHub web UI ("Add file → Upload files") or with git.
 3. The **Build site** action rebuilds `index.html` and commits it. Check `reports/exceptions.md` for any skipped rows.
 
@@ -29,7 +29,7 @@ Every row in `sbu_media` is published. Keep links you haven't checked yet in ano
 
 ## Adding an image or PDF you host
 
-Put the file in `media/<season>/` named `SBUref_source_date.ext`, e.g. `media/1932-33/SBU301_olean-times-herald_1933-01-15.jpg`. Then add a `sbu_media` row whose `sbu_media` value is that path. See `media/README.md` for the full naming rules. Hosted files get an image or PDF icon on the site; outside links keep the link icon.
+Put the file in `media/<season>/` named `<research-game-id>_<source>_<date>.ext`, e.g. `media/1932-33/BBH-MBB-1932-33-005_olean-times-herald_1933-01-15.jpg`. Then add a `sbu_media` row whose `sbu_media` value is that path. See `media/README.md` for the full naming rules. Hosted files get an image or PDF icon on the site; outside links keep the link icon.
 
 ## Build locally
 

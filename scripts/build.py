@@ -39,8 +39,9 @@ MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", 
 
 
 def label_for_file(path: str) -> tuple[str, str]:
-    """Label a hosted file named SBUref_source_date.ext, e.g.
-    media/1932-33/SBU301_olean-times-herald_1933-01-15.pdf -> Olean Times Herald, Jan 15, 1933"""
+    """Label a hosted file named <research game ID>_<source>_<date>.ext, e.g.
+    media/1932-33/BBH-MBB-1932-33-005_olean-times-herald_1933-01-15.pdf
+      -> Olean Times Herald, Jan 15, 1933 (PDF)"""
     p = Path(path)
     kind = "pdf" if p.suffix.lower() == ".pdf" else "image"
     parts = p.stem.split("_")
@@ -86,7 +87,10 @@ def read_media():
     out = []
     for n, r in enumerate(rows[1:], start=2):
         get = lambda k: (str(r[col[k]]).strip() if col.get(k) is not None and r[col[k]] is not None else "")
-        cid, ref, url = get("canonical_game_id"), get("sbu_game_reference"), get("sbu_media")
+        # Game reference: the historic research ID (BBH-MBB-1932-33-005) replaces the
+        # older SBUnnn reference; accept either header so old workbooks still build.
+        ref = get("sbu_historic_research_game_id") or get("sbu_game_reference")
+        cid, url = get("canonical_game_id"), get("sbu_media")
         # A cell may hold a URL followed by a researcher note; keep only the URL.
         found = re.search(r"https?://\S+", url)
         if found:
@@ -96,7 +100,7 @@ def read_media():
         if not (cid or ref or url):
             continue
         mtype, label = label_for(url)
-        out.append(dict(sheet_row=n, canonical_game_id=cid, sbu_game_reference=ref,
+        out.append(dict(sheet_row=n, canonical_game_id=cid, research_game_id=ref,
                         media_type=mtype, label=label, url=url))
     return out
 
@@ -225,7 +229,7 @@ def main():
         published.setdefault(m["canonical_game_id"], []).append({"label": m["label"], "url": m["url"], "kind": m["media_type"]})
 
     with open(ROOT / "data" / "media.csv", "w", newline="") as f:
-        w = csv.DictWriter(f, fieldnames=["canonical_game_id", "sbu_game_reference", "media_type", "label", "url"])
+        w = csv.DictWriter(f, fieldnames=["canonical_game_id", "research_game_id", "media_type", "label", "url"])
         w.writeheader()
         for m in media:
             w.writerow({k: m[k] for k in w.fieldnames})
@@ -235,8 +239,8 @@ def main():
              f"Published: {sum(len(v) for v in published.values())} links on {len(published)} games  ",
              f"Exceptions: {len(exceptions)}", ""]
     if exceptions:
-        lines += ["| Sheet row | SBU ref | canonical_game_id | Problem |", "|---|---|---|---|"]
-        lines += [f"| {m['sheet_row']} | {m['sbu_game_reference']} | {m['canonical_game_id']} | {p} |"
+        lines += ["| Sheet row | Research game ID | canonical_game_id | Problem |", "|---|---|---|---|"]
+        lines += [f"| {m['sheet_row']} | {m['research_game_id']} | {m['canonical_game_id']} | {p} |"
                   for m, p in exceptions]
     (ROOT / "reports").mkdir(exist_ok=True)
     (ROOT / "reports" / "exceptions.md").write_text("\n".join(lines) + "\n")
