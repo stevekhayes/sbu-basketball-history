@@ -30,6 +30,11 @@ PAPERS = {
     "the-buffalo-times": "Buffalo Times", "elmira-star-gazette": "Elmira Star-Gazette",
     "democrat-and-chronicle": "Rochester Democrat and Chronicle",
     "bona-venture": "The Bona Venture", "sbu-archives": "SBU Archives",
+    "the-buffalo-enquirer": "Buffalo Enquirer", "buffalo-courier": "Buffalo Courier",
+    "the-ithaca-journal": "Ithaca Journal", "the-brooklyn-daily-times": "Brooklyn Daily Times",
+    "the-herald-statesman": "Yonkers Herald Statesman", "the-knickerbocker-press": "Albany Knickerbocker Press",
+    "the-washington-post": "Washington Post", "the-baltimore-sun": "Baltimore Sun",
+    "poughkeepsie-eagle-news": "Poughkeepsie Eagle-News",
 }
 
 
@@ -71,6 +76,10 @@ def label_for(url: str) -> tuple[str, str]:
         for key, name in PAPERS.items():
             if m.group(1).startswith(key):
                 return "newspaper", name
+        # Unknown paper: use the slug before the game text, e.g. "the-leader-bona-..." -> "The Leader"
+        paper = re.split(r"-(?:bona|sbu|st-bonaventure)\b", m.group(1))[0]
+        if paper and paper != m.group(1):
+            return "newspaper", paper.replace("-", " ").title()
         return "newspaper", "Newspaper clipping"
     if "historyarchives" in url:
         return "newspaper", "The Bona Venture (campus paper)"
@@ -92,7 +101,7 @@ def media_refs(cell) -> list[str]:
     refs = []
     for line in str(cell or "").splitlines():
         line = line.strip()
-        found = re.findall(r"https?://\S+", line)
+        found = [u.rstrip(".,;:)]'\"") for u in re.findall(r"https?://\S+", line)]
         if found:
             refs += found
             continue
