@@ -29,11 +29,42 @@ PAPERS = {
     "the-buffalo-news": "Buffalo Evening News", "the-brooklyn-citizen": "Brooklyn Citizen",
     "the-buffalo-times": "Buffalo Times", "elmira-star-gazette": "Elmira Star-Gazette",
     "democrat-and-chronicle": "Rochester Democrat and Chronicle",
+    "bona-venture": "The Bona Venture", "sbu-archives": "SBU Archives",
 }
 
 
+IMAGE_EXT = {".jpg", ".jpeg", ".png", ".gif", ".webp"}
+FILE_EXT = IMAGE_EXT | {".pdf"}
+MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+
+
+def label_for_file(path: str) -> tuple[str, str]:
+    """Label a hosted file named SBUref_source_date.ext, e.g.
+    media/1932-33/SBU301_olean-times-herald_1933-01-15.pdf -> Olean Times Herald, Jan 15, 1933"""
+    p = Path(path)
+    kind = "pdf" if p.suffix.lower() == ".pdf" else "image"
+    parts = p.stem.split("_")
+    source = parts[1] if len(parts) > 1 else p.stem
+    name = next((v for k, v in PAPERS.items() if source.startswith(k)), None) \
+        or source.replace("-", " ").title()
+    label = name
+    if len(parts) > 2:
+        m = re.match(r"(\d{4})(?:-(\d{2}))?(?:-(\d{2}))?", parts[2])
+        if m:
+            y, mo, d = m.groups()
+            if mo and d:
+                label += f", {MONTHS[int(mo) - 1]} {int(d)}, {y}"
+            elif mo:
+                label += f", {MONTHS[int(mo) - 1]} {y}"
+            else:
+                label += f", {y}"
+    return kind, label + (" (PDF)" if kind == "pdf" else " (image)")
+
+
 def label_for(url: str) -> tuple[str, str]:
-    """Return (media_type, label) inferred from the URL."""
+    """Return (media_type, label) inferred from the URL or hosted file path."""
+    if not url.startswith("http"):
+        return label_for_file(url)
     m = re.search(r"/article/([^/]+)/", url)
     if m:
         for key, name in PAPERS.items():
@@ -58,7 +89,10 @@ def read_media():
         cid, ref, url = get("canonical_game_id"), get("sbu_game_reference"), get("sbu_media")
         # A cell may hold a URL followed by a researcher note; keep only the URL.
         found = re.search(r"https?://\S+", url)
-        url = found.group(0) if found else url
+        if found:
+            url = found.group(0)
+        else:  # hosted file: normalise slashes, drop any leading ./ or /
+            url = url.split("\n")[0].strip().replace("\\", "/").lstrip("./").lstrip("/")
         if not (cid or ref or url):
             continue
         mtype, label = label_for(url)
@@ -116,11 +150,16 @@ PATCHES = [
   const items = (window.SBU_MEDIA || {})[game.canonicalGameId] || [];
   if (!items.length) return '<span class="media-none">—</span>';
   const icon = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>';
-  return items.map((m) => `<a class="media-link" href="${esc(m.url)}" target="_blank" rel="noopener" title="${esc(m.label)}" aria-label="${esc(m.label)} (opens in new tab)">${icon}</a>`).join(" ");
+  const svg = (d) => `<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+  const icons = {
+    image: svg('<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/>'),
+    pdf: svg('<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h5"/>'),
+  };
+  return items.map((m) => `<a class="media-link${icons[m.kind] ? " media-file" : ""}" href="${esc(m.url)}" target="_blank" rel="noopener" title="${esc(m.label)}" aria-label="${esc(m.label)} (opens in new tab)">${icons[m.kind] || icon}</a>`).join(" ");
 }
 function upstreamAdministrativeChip(game) {""", 1),
     ("</style>", """.media-link{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:6px;color:#1f4e79;text-decoration:none}
-.media-link:hover{background:#1f4e7914}
+.media-link:hover{background:#1f4e7914}\n.media-link.media-file{color:#54261A}
 .media-none{color:#9a948c}\n.team-credit{margin-top:6px;font-size:12px;color:#6b645c;line-height:1.4}\n.team-credit a{color:inherit;text-decoration:underline}
 </style>""", 1),
     ("<script>", "<script>window.SBU_MEDIA = /*__MEDIA__*/null;\nwindow.SBU_DATA = /*__SITEDATA__*/null;</script>\n<script>", 1),
@@ -164,8 +203,15 @@ def main():
     exceptions, published, seen = [], {}, set()
     for m in media:
         problem = None
-        if not m["url"].startswith("http"):
-            problem = "missing or invalid URL"
+        if not m["url"]:
+            problem = "missing URL or file path"
+        elif not m["url"].startswith("http"):
+            if not m["url"].startswith("media/"):
+                problem = "file path must start with media/"
+            elif Path(m["url"]).suffix.lower() not in FILE_EXT:
+                problem = "unsupported file type (use .jpg, .png, .gif, .webp or .pdf)"
+            elif not (ROOT / m["url"]).is_file():
+                problem = "file not found in repo (check spelling and capitals)"
         elif not m["canonical_game_id"]:
             problem = "no canonical_game_id (game not in upstream feed yet)"
         elif m["canonical_game_id"] not in games:
@@ -176,7 +222,7 @@ def main():
             exceptions.append((m, problem))
             continue
         seen.add((m["canonical_game_id"], m["url"]))
-        published.setdefault(m["canonical_game_id"], []).append({"label": m["label"], "url": m["url"]})
+        published.setdefault(m["canonical_game_id"], []).append({"label": m["label"], "url": m["url"], "kind": m["media_type"]})
 
     with open(ROOT / "data" / "media.csv", "w", newline="") as f:
         w = csv.DictWriter(f, fieldnames=["canonical_game_id", "sbu_game_reference", "media_type", "label", "url"])

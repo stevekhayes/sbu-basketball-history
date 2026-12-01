@@ -27,6 +27,10 @@ A public site for browsing every St. Bonaventure men's basketball season, game b
 
 Every row in `sbu_media` is published. Keep links you haven't checked yet in another tab until they are verified.
 
+## Adding an image or PDF you host
+
+Put the file in `media/<season>/` named `SBUref_source_date.ext`, e.g. `media/1932-33/SBU301_olean-times-herald_1933-01-15.jpg`. Then add a `sbu_media` row whose `sbu_media` value is that path. See `media/README.md` for the full naming rules. Hosted files get an image or PDF icon on the site; outside links keep the link icon.
+
 ## Build locally
 
 ```bash

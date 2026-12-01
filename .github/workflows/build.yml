@@ -3,7 +3,7 @@ name: Build site
 on:
   push:
     branches: [main]
-    paths: ["data/sbu_game_log.xlsx", "scripts/**", "site/**", ".github/workflows/build.yml"]
+    paths: ["data/sbu_game_log.xlsx", "media/**", "scripts/**", "site/**", ".github/workflows/build.yml"]
   schedule:
     - cron: "17 10 * * 1"   # Mondays, picks up upstream score corrections
   workflow_dispatch:
