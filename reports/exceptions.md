@@ -1,7 +1,7 @@
 # Build exceptions
 
-Media rows in sbu_media: 92  
-Published: 83 links on 83 games  
+Media rows in sbu_media: 98  
+Published: 89 links on 89 games  
 Exceptions: 9
 
 | Sheet row | Research game ID | canonical_game_id | Problem |
