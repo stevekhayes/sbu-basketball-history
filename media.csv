@@ -1,7 +1,21 @@
 canonical_game_id,sbu_game_reference,media_type,label,url
+,SBU01,newspaper,Buffalo Evening News,https://www.newspapers.com/article/the-buffalo-news-sbu01-1915-1916-interco/210900786/
+,SBU02,newspaper,Olean Times Herald,https://www.newspapers.com/article/times-herald-sbu02-1915-1916/167320897/
+,SBU03,newspaper,Buffalo Courier-Express,https://www.newspapers.com/article/buffalo-courier-express-canisius-schedul/210768902/
+,SBU04,newspaper,Buffalo Courier-Express,https://www.newspapers.com/article/buffalo-courier-express-canisius-schedul/210768902/
+CBBG-0192700,SBU05,newspaper,Buffalo Courier-Express,https://www.newspapers.com/article/buffalo-courier-express-ub-bona-51-18/211058782/
+,SBU07,newspaper,Olean Times Herald,https://www.newspapers.com/article/times-herald-bona-arc-v-jd-basketball/210721509/
+,SBU08,newspaper,Olean Times Herald,https://www.newspapers.com/article/times-herald-bona-intramural-basketball/210719859/
+,SBU10,newspaper,Rochester Democrat and Chronicle,https://www.newspapers.com/article/democrat-and-chronicle-bona-leroy-27-22/210883395/
+CBBG-0192736,SBU83,newspaper,Olean Times Herald,https://www.newspapers.com/article/times-herald-bona-rso/210714800/
+CBBG-0192740,SBU86,newspaper,Olean Times Herald,https://www.newspapers.com/article/times-herald-bona-queens-college-ont/210712111/
+CBBG-0192742,SBU94,newspaper,Olean Times Herald,https://www.newspapers.com/article/times-herald-bona-pittsburgh-sarah-heinz/210591055/
+CBBG-0192747,SBU98,newspaper,Olean Times Herald,https://www.newspapers.com/article/times-herald-bona-westminister/210712589/
 CBBG-0192772,SBU157,newspaper,Daily Sentinel,https://www.newspapers.com/article/daily-sentinel-sbu157-bona-colgate/210591966/
+CBBG-0192828,SBU213,newspaper,Olean Times Herald,https://www.newspapers.com/article/times-herald-bona-savage-42-31/210560621/
 CBBG-0158708,SBU214,newspaper,Brooklyn Daily Eagle,https://www.newspapers.com/article/brooklyn-eagle-sbu214-bona-st-johns/210562391/
 CBBG-0192830,SBU215,newspaper,Olean Times Herald,https://www.newspapers.com/article/times-herald-st-bonaventure-32-27-manha/198976934/
+CBBG-0192840,SBU226,newspaper,Olean Times Herald,https://www.newspapers.com/article/times-herald-bonaventure-clarkson-35-23/210553206/
 CBBG-0160489,SBU228,newspaper,Buffalo Courier-Express,https://www.newspapers.com/article/buffalo-courier-express-sbu228-bona-vill/210584500/
 CBBG-0192873,SBU256,newspaper,Buffalo Courier-Express,https://www.newspapers.com/article/buffalo-courier-express-bona-canisius/211068705/
 CBBG-0192872,SBU257,newspaper,Buffalo Evening News,https://www.newspapers.com/article/the-buffalo-news-bona-buf-state-teachers/211069239/
