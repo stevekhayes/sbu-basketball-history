@@ -18,7 +18,7 @@ A public site for browsing every St. Bonaventure men's basketball season, game b
 `scripts/build.py` reads the workbook and the upstream feed. It writes:
 
 - `index.html`: the site (`site/template.html` patched by `PATCHES` in the build script). If upstream redesigns its page and you re-copy it, the build stops with a clear message when a patch no longer matches.
-- `data/media.csv`: a flat copy of the `sbu_media` tab, so changes show up in diffs
+- `data/media.csv`: a flat list of every published media link, so changes show up in diffs
 - `reports/exceptions.md`: media rows that were skipped (orphan IDs, bad URLs, duplicates)
 - `data/manifest.json`, `programs.json`, `teams/st-bonaventure.json`, etc.: upstream data files the page loads, refreshed each build (cached copies are used if the download fails)
 
