@@ -28,6 +28,7 @@ PAPERS = {
     "times-herald": "Olean Times Herald", "buffalo-courier-express": "Buffalo Courier-Express",
     "the-buffalo-news": "Buffalo Evening News", "the-brooklyn-citizen": "Brooklyn Citizen",
     "the-buffalo-times": "Buffalo Times", "elmira-star-gazette": "Elmira Star-Gazette",
+    "democrat-and-chronicle": "Rochester Democrat and Chronicle",
 }
 
 
@@ -55,6 +56,9 @@ def read_media():
     for n, r in enumerate(rows[1:], start=2):
         get = lambda k: (str(r[col[k]]).strip() if col.get(k) is not None and r[col[k]] is not None else "")
         cid, ref, url = get("canonical_game_id"), get("sbu_game_reference"), get("sbu_media")
+        # A cell may hold a URL followed by a researcher note; keep only the URL.
+        found = re.search(r"https?://\S+", url)
+        url = found.group(0) if found else url
         if not (cid or ref or url):
             continue
         mtype, label = label_for(url)
@@ -82,6 +86,19 @@ PATCHES = [
     ('<button type="button" class="back" onclick="goHome()">← All programs</button>', "", 1),
     ('document.title = "College Basketball History";',
      'document.title = "St. Bonaventure Men\'s Basketball History";', 1),
+    # "Historic Media Coverage" filter after Type in Documented Game History
+    ('<option value="POSTSEASON">Postseason</option></select></div><button type="button" class="filter-clear" onclick="clearTeamFilters(',
+     '<option value="POSTSEASON">Postseason</option></select></div><div class="filter-field"><label for="mediaFilter">Historic Media Coverage</label><select id="mediaFilter" onchange="updateTeamGames(\'${key}\',0,true)"><option value=""></option><option value="linked">Linked</option></select></div><button type="button" class="filter-clear" onclick="clearTeamFilters(', 1),
+    ('    state.type = document.getElementById("typeFilter").value;',
+     '    state.type = document.getElementById("typeFilter").value;\n    state.media = document.getElementById("mediaFilter")?.value || "";', 1),
+    ('    if (state.season && game.season !== state.season) return false;\n    if (state.type !== "all" && game.gameType !== state.type) return false;',
+     '    if (state.season && game.season !== state.season) return false;\n    if (state.type !== "all" && game.gameType !== state.type) return false;\n    if (state.media === "linked" && !((window.SBU_MEDIA || {})[game.canonicalGameId] || []).length) return false;', 1),
+    ('+ (state.type !== "all" ? 1 : 0);', '+ (state.type !== "all" ? 1 : 0) + (state.media ? 1 : 0);', 1),
+    ('  if (type) type.value = "all";\n  updateTeamGames(key, 0, true);',
+     '  if (type) type.value = "all";\n  state.media = "";\n  const media = document.getElementById("mediaFilter");\n  if (media) media.value = "";\n  updateTeamGames(key, 0, true);', 1),
+    # Credit line under the team kicker in the top banner
+    ("${esc(teamHistoryLabel(team))}</div></div></div></section>",
+     "${esc(teamHistoryLabel(team))}</div><div class=\"team-credit\">Game data © 2026 Elliott Pollack, <a href=\"https://github.com/pollackelliott/college-basketball-history\" target=\"_blank\" rel=\"noopener\">College Basketball History</a> (MIT License) · Additional historic media research by <a href=\"https://github.com/stevekhayes\" target=\"_blank\" rel=\"noopener\">Steve Hayes</a>, SBU '88</div></div></div></section>", 1),
     ("<th>Administrative</th>", "<th>Media Coverage</th>", 2),
     ('rows.push(["Administrative", administrativeChip(game)]);',
      'rows.push(["Media Coverage", administrativeChip(game)]);', 1),
@@ -95,9 +112,11 @@ PATCHES = [
 function upstreamAdministrativeChip(game) {""", 1),
     ("</style>", """.media-link{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:6px;color:#1f4e79;text-decoration:none}
 .media-link:hover{background:#1f4e7914}
-.media-none{color:#9a948c}
+.media-none{color:#9a948c}\n.team-credit{margin-top:6px;font-size:12px;color:#6b645c;line-height:1.4}\n.team-credit a{color:inherit;text-decoration:underline}
 </style>""", 1),
-    ("<script>", "<script>window.SBU_MEDIA = /*__MEDIA__*/null;</script>\n<script>", 1),
+    ("<script>", "<script>window.SBU_MEDIA = /*__MEDIA__*/null;\nwindow.SBU_DATA = /*__SITEDATA__*/null;</script>\n<script>", 1),
+    ("async function fetchJSON(url) {",
+     "async function fetchJSON(url) {\n  if (window.SBU_DATA && window.SBU_DATA[url]) return window.SBU_DATA[url];", 1),
     ('<footer id="siteFooter">', '<p class="attribution" style="max-width:1100px;margin:24px auto 0;padding:0 16px;font-size:12px;color:#6b645c">Game data and page design: <a href="https://github.com/pollackelliott/college-basketball-history">College Basketball History</a> (MIT license). Newspaper clippings: SBU game log.</p><footer id="siteFooter">', 1),
 ]
 
@@ -139,7 +158,7 @@ def main():
         if not m["url"].startswith("http"):
             problem = "missing or invalid URL"
         elif not m["canonical_game_id"]:
-            problem = "missing canonical_game_id"
+            problem = "no canonical_game_id (game not in upstream feed yet)"
         elif m["canonical_game_id"] not in games:
             problem = "canonical_game_id not in upstream feed (orphan)"
         elif (m["canonical_game_id"], m["url"]) in seen:
@@ -176,6 +195,10 @@ def main():
         html = html.replace(old, new)
     blob = json.dumps(published, separators=(",", ":")).replace("</", "<\\/")
     html = html.replace("/*__MEDIA__*/null", blob)
+    # Embed the data files so the page works on any host (and when opened from disk).
+    site_data = {f"data/{name}": json.loads((SITE_DATA / name).read_text()) for name in SITE_FILES}
+    html = html.replace("/*__SITEDATA__*/null",
+                        json.dumps(site_data, separators=(",", ":")).replace("</", "<\\/"))
     (ROOT / "index.html").write_text(html)
     print(f"built index.html: {len(games)} games, "
           f"{sum(len(v) for v in published.values())} media links, {len(exceptions)} exceptions")
