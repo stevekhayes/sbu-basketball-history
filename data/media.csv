@@ -80,6 +80,7 @@ CBBG-0192840,BBH-MBB-1927-28-019,newspaper,Olean Times Herald,https://www.newspa
 CBBG-0192841,BBH-MBB-1927-28-020,newspaper,Buffalo Times,https://www.newspapers.com/article/the-buffalo-times-bona-st-francis/210572127/
 CBBG-0160490,BBH-MBB-1928-29-002,newspaper,Buffalo Courier-Express,https://www.newspapers.com/article/buffalo-courier-express-bona-villanova-2/210584500/
 CBBG-0192845,BBH-MBB-1928-29-001,newspaper,Elmira Star-Gazette,https://www.newspapers.com/article/elmira-star-gazette-bonaventure-clarkson/210553309/
+CBBG-0192861,BBH-MBB-1928-29-022,newspaper,Elmira Star-Gazette,https://www.newspapers.com/article/elmira-star-gazette-bona-elmira/211444308/
 CBBG-0192864,BBH-MBB-1929-30-008,newspaper,Olean Times Herald,https://www.newspapers.com/article/times-herald-bona-ithaca-51-22/210718721/
 CBBG-0192865,BBH-MBB-1929-30-001,newspaper,Olean Times Herald,https://www.newspapers.com/article/times-herald-bona-clarkson-53-15/210718920/
 CBBG-0192872,BBH-MBB-1929-30-005,newspaper,Buffalo Evening News,https://www.newspapers.com/article/the-buffalo-news-bona-buf-state-teachers/211069239/
@@ -246,7 +247,6 @@ CBBG-0193028,BBH-MBB-1942-43-0,newspaper,Newspaper page (Newspapers.com),https:/
 CBBG-0193029,BBH-MBB-1942-43-0,newspaper,Newspaper page (Newspapers.com),https://www.newspapers.com/image/56329579/
 CBBG-0193030,BBH-MBB-1942-43-0,newspaper,Newspaper page (Newspapers.com),https://www.newspapers.com/image/434861615/
 CBBG-0193031,BBH-MBB-1942-43-0,newspaper,Newspaper page (Newspapers.com),https://www.newspapers.com/image/976387020/
-NEW-1944-45-GANNON2,BBH-MBB-1944-45-0,newspaper,Newspaper page (Newspapers.com),https://www.newspapers.com/image/41229773/
 CBBG-0193032,BBH-MBB-1944-45-0,newspaper,Newspaper page (Newspapers.com),https://www.newspapers.com/image/254815009/
 CBBG-0193033,BBH-MBB-1944-45-0,newspaper,Newspaper page (Newspapers.com),https://www.newspapers.com/image/172139865/
 CBBG-0193034,BBH-MBB-1944-45-0,newspaper,Newspaper page (Newspapers.com),https://www.newspapers.com/image/1059552440/
@@ -256,18 +256,18 @@ CBBG-0193037,BBH-MBB-1944-45-0,newspaper,Newspaper page (Newspapers.com),https:/
 CBBG-0193039,BBH-MBB-1944-45-0,newspaper,Newspaper page (Newspapers.com),https://www.newspapers.com/image/255050063/
 CBBG-0193040,BBH-MBB-1944-45-0,newspaper,Newspaper page (Newspapers.com),https://www.newspapers.com/image/41234931/
 CBBG-0193041,BBH-MBB-1944-45-0,newspaper,Newspaper page (Newspapers.com),https://www.newspapers.com/image/975248236/
-CBBG-0193042,BBH-MBB-1945-46-0,newspaper,Newspaper page (Newspapers.com),https://www.newspapers.com/image/41303137/
-CBBG-0193043,BBH-MBB-1945-46-0,newspaper,Newspaper page (Newspapers.com),https://www.newspapers.com/image/41306059/
-CBBG-0193044,BBH-MBB-1945-46-0,newspaper,Newspaper page (Newspapers.com),https://www.newspapers.com/image/38686809/
-CBBG-0193045,BBH-MBB-1945-46-0,newspaper,Newspaper page (Newspapers.com),https://www.newspapers.com/image/38686928/
-CBBG-0193046,BBH-MBB-1945-46-0,newspaper,Newspaper page (Newspapers.com),https://www.newspapers.com/image/38687155/
-CBBG-0193047,BBH-MBB-1945-46-0,newspaper,Newspaper page (Newspapers.com),https://www.newspapers.com/image/38687219/
-CBBG-0193048,BBH-MBB-1945-46-0,newspaper,Newspaper page (Newspapers.com),https://www.newspapers.com/image/77037177/
-CBBG-0193049,BBH-MBB-1945-46-0,newspaper,Newspaper page (Newspapers.com),https://www.newspapers.com/image/171465901/
-CBBG-0193050,BBH-MBB-1945-46-0,newspaper,Newspaper page (Newspapers.com),https://www.newspapers.com/image/171453713/
-CBBG-0193051,BBH-MBB-1945-46-0,newspaper,Newspaper page (Newspapers.com),https://www.newspapers.com/image/255048466/
-CBBG-0193052,BBH-MBB-1945-46-0,newspaper,Newspaper page (Newspapers.com),https://www.newspapers.com/image/38687834/
-CBBG-0193053,BBH-MBB-1945-46-0,newspaper,Newspaper page (Newspapers.com),https://www.newspapers.com/image/477400531/
-CBBG-0193054,BBH-MBB-1945-46-0,newspaper,Newspaper page (Newspapers.com),https://www.newspapers.com/image/1187030377/
-CBBG-0193055,BBH-MBB-1945-46-0,newspaper,Newspaper page (Newspapers.com),https://www.newspapers.com/image/38687762/
-CBBG-0193056,BBH-MBB-1945-46-0,newspaper,Newspaper page (Newspapers.com),https://www.newspapers.com/image/38687872/
+CBBG-0193042,BBH-MBB-1945-46-01,newspaper,Newspaper page (Newspapers.com),https://www.newspapers.com/image/41303137/
+CBBG-0193043,BBH-MBB-1945-46-02,newspaper,Newspaper page (Newspapers.com),https://www.newspapers.com/image/41306059/
+CBBG-0193044,BBH-MBB-1945-46-03,newspaper,Newspaper page (Newspapers.com),https://www.newspapers.com/image/38686809/
+CBBG-0193045,BBH-MBB-1945-46-04,newspaper,Newspaper page (Newspapers.com),https://www.newspapers.com/image/38686928/
+CBBG-0193046,BBH-MBB-1945-46-05,newspaper,Newspaper page (Newspapers.com),https://www.newspapers.com/image/38687155/
+CBBG-0193047,BBH-MBB-1945-46-06,newspaper,Newspaper page (Newspapers.com),https://www.newspapers.com/image/38687219/
+CBBG-0193048,BBH-MBB-1945-46-07,newspaper,Newspaper page (Newspapers.com),https://www.newspapers.com/image/975228905
+CBBG-0193050,BBH-MBB-1945-46-08,newspaper,Newspaper page (Newspapers.com),https://www.newspapers.com/image/38687654/
+CBBG-0193049,BBH-MBB-1945-46-09,newspaper,Newspaper page (Newspapers.com),https://www.newspapers.com/image/975279628
+CBBG-0193055,BBH-MBB-1945-46-10,newspaper,Newspaper page (Newspapers.com),https://www.newspapers.com/image/38687762/
+CBBG-0193051,BBH-MBB-1945-46-11,newspaper,Newspaper page (Newspapers.com),https://www.newspapers.com/image/77037379
+CBBG-0193052,BBH-MBB-1945-46-12,newspaper,Newspaper page (Newspapers.com),https://www.newspapers.com/image/38687834/
+CBBG-0193056,BBH-MBB-1945-46-13,newspaper,Newspaper page (Newspapers.com),https://www.newspapers.com/image/38687872/
+CBBG-0193054,BBH-MBB-1945-46-14,newspaper,Newspaper page (Newspapers.com),https://www.newspapers.com/image/38687898
+CBBG-0193053,BBH-MBB-1945-46-15,newspaper,Newspaper page (Newspapers.com),https://www.newspapers.com/image/38687922
